@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Counter" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>Counter</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #count {
+      font-size: clamp(80px, 30vw, 180px);
+      font-weight: 700;
+      color: #e0e0e0;
+      line-height: 1;
+      letter-spacing: -4px;
+      transition: transform 0.08s ease, color 0.08s ease;
+      pointer-events: none;
+    }
+
+    #tap-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #tap-area:active #count {
+      transform: scale(0.92);
+      color: #a78bfa;
+    }
+
+    #hint {
+      position: fixed;
+      bottom: max(28px, env(safe-area-inset-bottom, 20px));
+      font-size: 13px;
+      color: #444466;
+      letter-spacing: 0.05em;
+    }
+
+    #controls {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top, 20px));
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #888;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active { background: rgba(255,255,255,0.14); color: #ccc; }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button onclick="undo()">Undo</button>
+    <button onclick="reset()">Reset</button>
+  </div>
+
+  <div id="tap-area" onclick="increment()">
+    <div id="count">0</div>
+  </div>
+
+  <div id="hint">tap to count</div>
+
+  <script>
+    const el = document.getElementById('count');
+    const STORAGE_KEY = 'counter_v1';
+
+    let count = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+    let prev = count;
+
+    function render() {
+      el.textContent = count;
+      localStorage.setItem(STORAGE_KEY, count);
+    }
+
+    function increment() {
+      prev = count;
+      count++;
+      render();
+    }
+
+    function undo() {
+      count = prev;
+      render();
+    }
+
+    function reset() {
+      if (!confirm('Reset to 0?')) return;
+      prev = count;
+      count = 0;
+      render();
+    }
+
+    render();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
